@@ -1,0 +1,1130 @@
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ResQFood — rescue surplus food before the clock runs out</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&amp;family=Inter:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper: #EFF1E3;
+    --paper-card: #FAFAF2;
+    --ink: #1D2B1E;
+    --ink-soft: #4B5643;
+    --muted: #7A8172;
+    --leaf: #2F5233;
+    --leaf-deep: #1F3A24;
+    --grain: #E3A72B;
+    --grain-deep: #B9821A;
+    --rescue: #C1442D;
+    --line: #D8DACB;
+    --shadow: 0 1px 0 rgba(29,43,30,0.06);
+    --radius: 2px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:
+      linear-gradient(120deg, rgba(239,241,227,0.9), rgba(239,241,227,0.82)),
+      url('https://images.unsplash.com/photo-1482049016688-2d3e1b311543?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat fixed;
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    letter-spacing:-0.01em;
+    margin:0;
+  }
+  .mono{
+    font-family:'IBM Plex Mono',monospace;
+    letter-spacing:0.02em;
+  }
+  a{color:inherit;}
+  button{font-family:inherit;cursor:pointer;}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 32px;}
+
+  /* focus */
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible{
+    outline:2px solid var(--leaf); outline-offset:2px;
+  }
+
+  /* ---------- NAV ---------- */
+  nav{
+    position:sticky; top:0; z-index:50;
+    background:rgba(239,241,227,0.92);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-inner{
+    max-width:1180px;margin:0 auto;padding:16px 32px;
+    display:flex;align-items:center;justify-content:space-between;
+  }
+  .wordmark{
+    display:flex;align-items:center;gap:10px;
+  }
+  .logo-mark{
+    width:46px;height:46px;border-radius:14px;
+    display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--leaf),#4f8a58);
+    box-shadow:0 10px 22px rgba(47,82,51,0.16);
+    flex-shrink:0;
+    position:relative;
+    overflow:hidden;
+  }
+  .logo-mark::before{
+    content:"";
+    position:absolute; inset:6px;
+    border:2px solid rgba(255,255,255,0.75);
+    border-radius:10px;
+  }
+  .logo-mark svg{width:24px;height:24px;display:block;position:relative;z-index:1;}
+  .wordmark .display{font-size:22px;}
+  .wordmark .tag{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.12em;}
+  .nav-links{display:flex;gap:28px;align-items:center;font-size:14px;}
+  .nav-links a{text-decoration:none;color:var(--ink-soft);border-bottom:1px solid transparent;padding-bottom:2px;transition:border-color .15s;}
+  .nav-links a:hover{border-color:var(--leaf);}
+  .btn{
+    border:none;border-radius:var(--radius);
+    padding:11px 20px;font-size:13px;font-weight:600;
+    letter-spacing:0.01em;
+    display:inline-flex;align-items:center;gap:8px;
+    transition:transform .12s ease, background .15s ease;
+  }
+  .btn:active{transform:translateY(1px);}
+  .btn-primary{background:var(--leaf);color:#F3F4EA;}
+  .btn-primary:hover{background:var(--leaf-deep);}
+  .btn-grain{background:var(--grain);color:#2A1D06;}
+  .btn-grain:hover{background:var(--grain-deep);}
+  .btn-ghost{background:transparent;color:var(--ink);border:1px solid var(--ink);}
+  .btn-ghost:hover{background:var(--ink);color:var(--paper);}
+  .btn-sm{padding:8px 14px;font-size:12px;}
+
+  /* ---------- HERO ---------- */
+  header.hero{padding:72px 0 40px;}
+  .hero-grid{display:grid;grid-template-columns:1.15fr 0.85fr;gap:56px;align-items:start;}
+  .eyebrow{
+    font-size:12px;color:var(--rescue);text-transform:uppercase;
+    letter-spacing:0.14em;font-weight:600;margin-bottom:18px;
+    display:flex;align-items:center;gap:8px;
+  }
+  .eyebrow .dot{width:6px;height:6px;background:var(--rescue);border-radius:50%;animation:pulse 1.6s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.25;}}
+  h1.headline{font-size:clamp(34px,4.4vw,56px);line-height:1.04;}
+  h1.headline em{font-style:italic;color:var(--leaf);}
+  .sub{font-size:17px;color:var(--ink-soft);max-width:46ch;margin:20px 0 30px;line-height:1.55;}
+  .hero-ctas{display:flex;gap:12px;flex-wrap:wrap;}
+
+  .stat-card{
+    background:rgba(250,250,242,0.94);
+    border:1px solid var(--line);
+    padding:22px 24px;
+    display:flex;flex-direction:column;gap:2px;
+    backdrop-filter:blur(4px);
+  }
+  .stat-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:36px;}
+  .stat-strip .stat-card{border:none;}
+  .stat-num{font-size:26px;font-weight:600;}
+  .stat-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;}
+
+  /* ---------- TICKET BOARD (signature element) ---------- */
+  .board-frame{
+    background:var(--leaf-deep);
+    padding:18px 0;
+    overflow:hidden;
+    position:relative;
+    border-top:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+  }
+  .board-frame::before, .board-frame::after{
+    content:"";position:absolute;top:0;bottom:0;width:60px;z-index:2;pointer-events:none;
+  }
+  .board-frame::before{left:0;background:linear-gradient(90deg, var(--leaf-deep), transparent);}
+  .board-frame::after{right:0;background:linear-gradient(270deg, var(--leaf-deep), transparent);}
+  .ticker{display:flex;gap:16px;width:max-content;animation:scroll 38s linear infinite;}
+  .board-frame:hover .ticker{animation-play-state:paused;}
+  @keyframes scroll{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+  .tix{
+    flex:0 0 auto;width:250px;
+    background:#F3F1E3;color:var(--ink);
+    padding:14px 16px 12px;
+    position:relative;
+    border-radius:2px;
+  }
+  .tix .top-row{display:flex;justify-content:space-between;align-items:flex-start;font-size:11px;color:var(--muted);}
+  .tix .food{font-family:'Fraunces',serif;font-weight:600;font-size:16px;margin:6px 0 4px;}
+  .tix .meta{font-size:12px;color:var(--ink-soft);}
+  .perf{border-top:1.5px dashed var(--line);margin:10px 0;position:relative;}
+  .perf::before,.perf::after{content:"";position:absolute;top:-6px;width:12px;height:12px;background:var(--leaf-deep);border-radius:50%;}
+  .perf::before{left:-16px;} .perf::after{right:-16px;}
+  .tix .clock{font-size:11px;display:flex;justify-content:space-between;align-items:center;}
+  .tix .clock .t{font-weight:600;}
+  .tix.urgent .clock .t{color:var(--rescue);}
+
+  /* ---------- SECTION SHELL ---------- */
+  section{padding:76px 0;}
+  .section-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:36px;gap:24px;flex-wrap:wrap;}
+  .kicker{font-size:11px;text-transform:uppercase;letter-spacing:0.14em;color:var(--muted);margin-bottom:10px;font-weight:600;}
+  .section-head h2{font-size:clamp(24px,3vw,34px);}
+  .section-note{font-size:14px;color:var(--muted);max-width:34ch;}
+
+  /* ---------- PROCESS ---------- */
+  .process{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);}
+  .process-step{background:var(--paper-card);padding:32px 28px;}
+  .process-step .num{font-family:'IBM Plex Mono',monospace;color:var(--grain-deep);font-size:13px;font-weight:600;}
+  .process-step h3{font-size:19px;margin:14px 0 10px;}
+  .process-step p{font-size:14px;color:var(--ink-soft);line-height:1.55;margin:0;}
+
+  /* ---------- ROLE TABS ---------- */
+  .role-tabs{display:flex;gap:10px;margin-bottom:0;border-bottom:1px solid var(--line);}
+  .role-tab{
+    background:none;border:none;padding:14px 4px;margin-right:28px;
+    font-size:15px;font-weight:600;color:var(--muted);
+    border-bottom:2px solid transparent;
+  }
+  .role-tab.active{color:var(--ink);border-color:var(--leaf);}
+  .panel{display:none;padding-top:36px;}
+  .panel.active{display:block;}
+
+  /* ---------- DONOR FORM ---------- */
+  .donor-layout{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start;}
+  .manifest{
+    background:rgba(250,250,242,0.95);border:1px solid var(--line);padding:30px;backdrop-filter:blur(3px);
+  }
+  .manifest .m-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;padding-bottom:14px;border-bottom:1.5px dashed var(--line);}
+  .manifest .m-head .label{font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);}
+  .field{margin-bottom:16px;}
+  .field label{display:block;font-size:12px;color:var(--ink-soft);margin-bottom:6px;font-weight:600;}
+  .field input, .field select, .field textarea{
+    width:100%;padding:10px 12px;border:1px solid var(--line);background:#fff;
+    font-family:'Inter',sans-serif;font-size:14px;color:var(--ink);border-radius:2px;
+  }
+  .field textarea{resize:vertical;min-height:60px;}
+  .field-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .helper{font-size:13px;color:var(--muted);line-height:1.6;}
+  .helper strong{color:var(--ink);}
+  .why-list{list-style:none;padding:0;margin:18px 0 0;}
+  .why-list li{font-size:14px;color:var(--ink-soft);padding-left:20px;position:relative;margin-bottom:10px;line-height:1.5;}
+  .why-list li::before{content:"—";position:absolute;left:0;color:var(--grain-deep);}
+  .toast{
+    display:none;margin-top:16px;padding:12px 14px;background:#EAF1E7;border:1px solid var(--leaf);
+    font-size:13px;color:var(--leaf-deep);
+  }
+  .toast.show{display:block;}
+
+  .login-overlay{
+    position:fixed; inset:0; background:rgba(10,16,10,0.72); display:flex; align-items:center; justify-content:center; padding:24px; z-index:999;
+  }
+  .login-card{
+    width:min(460px,100%); background:var(--paper-card); border:1px solid var(--line); padding:28px; box-shadow:0 20px 50px rgba(0,0,0,0.18);
+  }
+  .login-card h2{font-size:26px;margin:8px 0 10px;}
+  .login-card p{font-size:14px;color:var(--ink-soft);line-height:1.55;margin:0 0 18px;}
+  .login-card .field{margin-bottom:14px;}
+  .login-note{font-size:12px;color:var(--muted);margin-top:12px;}
+  .hidden{display:none!important;}
+  .dashboard-shell{margin-top:32px;background:var(--paper-card);border:1px solid var(--line);padding:24px;}
+  .dashboard-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px;}
+  .dashboard-meta{display:flex;gap:10px;flex-wrap:wrap;}
+  .dashboard-pill{padding:7px 10px;border-radius:999px;background:#F0F3E6;border:1px solid var(--line);font-size:12px;color:var(--ink-soft);font-weight:600;}
+  .dashboard-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;}
+  .dashboard-card{border:1px solid var(--line);padding:16px;background:#fff;display:flex;flex-direction:column;gap:10px;}
+  .dashboard-card .user-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;}
+  .dashboard-card .user-name{font-family:'Fraunces',serif;font-size:18px;font-weight:600;}
+  .dashboard-card .role{font-size:12px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);font-weight:600;}
+  .dashboard-card .user-email,.dashboard-card .user-area{font-size:13px;color:var(--ink-soft);} 
+  .dashboard-card .access-actions{display:flex;gap:8px;flex-wrap:wrap;}
+  .dashboard-card .access-btn{padding:7px 10px;border:1px solid var(--line);background:var(--paper-card);font-size:12px;font-weight:600;color:var(--ink);border-radius:2px;}
+  .dashboard-card .access-btn.active{background:var(--leaf);color:#fff;border-color:var(--leaf);} 
+  .tracking-panel{margin-top:24px;background:#fff;border:1px solid var(--line);padding:24px;}
+  .tracking-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px;}
+  .tracking-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;}
+  .tracking-card{background:var(--paper-card);border:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:10px;}
+  .tracking-card .role{font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);font-weight:700;}
+  .tracking-card .person{font-family:'Fraunces',serif;font-size:18px;font-weight:600;}
+  .tracking-card .meta{font-size:13px;color:var(--ink-soft);line-height:1.45;}
+  .tracking-progress{height:7px;background:#EDEFE3;overflow:hidden;border-radius:999px;}
+  .tracking-progress span{display:block;height:100%;background:linear-gradient(90deg, var(--leaf), var(--grain));border-radius:999px;}
+  .tracking-status{font-size:13px;font-weight:600;color:var(--leaf-deep);} 
+
+  /* ---------- RECEIVER BOARD ---------- */
+  .board-controls{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;flex-wrap:wrap;gap:12px;}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;}
+  .filter-chip{
+    padding:7px 13px;font-size:12px;border:1px solid var(--line);background:var(--paper-card);
+    border-radius:20px;color:var(--ink-soft);font-weight:500;
+  }
+  .filter-chip.active{background:var(--leaf);color:#fff;border-color:var(--leaf);}
+  .listing-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px;}
+  .card{
+    background:rgba(250,250,242,0.96);border:1px solid var(--line);padding:20px;
+    display:flex;flex-direction:column;gap:10px;position:relative;backdrop-filter:blur(3px);
+  }
+  .card.urgent{border-color:var(--rescue);}
+  .card .row1{display:flex;justify-content:space-between;align-items:flex-start;}
+  .card .donor-tag{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;}
+  .card .food-name{font-family:'Fraunces',serif;font-weight:600;font-size:19px;}
+  .card .qty{font-size:13px;color:var(--ink-soft);}
+  .card .dashline{border-top:1.5px dashed var(--line);margin:2px 0;}
+  .card .info-row{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-soft);}
+  .card .countdown{font-weight:600;}
+  .card.urgent .countdown{color:var(--rescue);}
+  .card .claim-row{display:flex;gap:8px;margin-top:4px;}
+  .card .claim-row input{flex:1;padding:8px 10px;border:1px solid var(--line);font-size:13px;border-radius:2px;}
+  .card.claimed{opacity:0.55;}
+  .claimed-badge{font-size:11px;background:var(--leaf);color:#fff;padding:6px 10px;border-radius:999px;display:inline-block;width:max-content;}
+</style>
+</head>
+<body>
+
+<div class="login-overlay" id="login-overlay">
+  <div class="login-card">
+    <div class="kicker">Authorized access</div>
+    <h2>Enter the donor and receiver dashboard</h2>
+    <p>Use the secure access form below to view the user-access dashboard and live pickup tracking.</p>
+    <form id="login-form">
+      <div class="field">
+        <label for="login-email">Email</label>
+        <input id="login-email" type="email" placeholder="admin@resqfood.org" required>
+      </div>
+      <div class="field">
+        <label for="login-password">Password</label>
+        <input id="login-password" type="password" placeholder="Enter password" required>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">Enter dashboard</button>
+      <div class="login-note">Demo login: admin@resqfood.org / 123456</div>
+      <div class="toast" id="login-toast">Access granted. The dashboard is now available.</div>
+    </form>
+  </div>
+</div>
+
+<nav>
+
+  <div class="nav-inner">
+    <div class="wordmark">
+      <div class="logo-mark" aria-hidden="true">
+        <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Circular background -->
+          <circle cx="60" cy="60" r="55" fill="none" stroke="#2F5233" stroke-width="3" opacity="0.15"/>
+          
+          <!-- Left hand (green) - giving/donating -->
+          <path d="M 20 75 Q 15 70 18 60 L 35 55 Q 38 65 35 75 Z" fill="#2F5233" opacity="0.9"/>
+          
+          <!-- Right hand (orange) - receiving/sharing -->
+          <path d="M 100 75 Q 105 70 102 60 L 85 55 Q 82 65 85 75 Z" fill="#E3A72B" opacity="0.9"/>
+          
+          <!-- Bowl (center) -->
+          <ellipse cx="60" cy="62" rx="28" ry="18" fill="#2F5233" opacity="0.85"/>
+          <path d="M 32 62 Q 60 48 88 62" stroke="#E3A72B" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          
+          <!-- Heart in bowl -->
+          <path d="M 60 58 L 64 54 Q 66 52 68 54 Q 66 56 64 58 Q 62 60 60 58 M 60 58 L 56 54 Q 54 52 52 54 Q 54 56 56 58 Q 58 60 60 58" fill="#fff" opacity="0.9"/>
+          
+          <!-- Food items in bowl -->
+          <circle cx="48" cy="62" r="4" fill="#F8F7EE" opacity="0.85"/>
+          <circle cx="58" cy="64" r="3.5" fill="#F8F7EE" opacity="0.8"/>
+          <circle cx="72" cy="62" r="3.8" fill="#F8F7EE" opacity="0.85"/>
+          
+          <!-- Leaf (top right) -->
+          <path d="M 75 35 Q 82 28 88 35 Q 82 40 75 42 Z" fill="#4f8a58" opacity="0.9"/>
+          <path d="M 77 37 Q 80 34 85 37" stroke="#2F5233" stroke-width="1" fill="none"/>
+          
+          <!-- Arrow (top, showing upward movement/rescue) -->
+          <path d="M 60 25 L 60 40 M 55 35 L 60 40 L 65 35" stroke="#E3A72B" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
+          
+          <!-- Community figures (top left) -->
+          <circle cx="40" cy="28" r="3.5" fill="#2F5233" opacity="0.8"/>
+          <circle cx="48" cy="32" r="3.2" fill="#2F5233" opacity="0.75"/>
+          <circle cx="44" cy="40" r="2.5" fill="#E3A72B" opacity="0.7"/>
+        </svg>
+      </div>
+      <div>
+        <span class="display">ResQFood</span>
+        <span class="tag">surplus food network</span>
+      </div>
+    </div>
+    <div class="nav-links">
+      <a href="#how">How it works</a>
+      <a href="#act" onclick="switchRole('donor')">For donors</a>
+      <a href="#act" onclick="switchRole('rescuer')">For rescuers</a>
+      <a href="#act" onclick="switchRole('ngo')">Register NGO</a>
+      <a href="#impact">Impact</a>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+      <button class="btn btn-ghost" onclick="showLogin()">Access dashboard</button>
+      <button class="btn btn-primary" onclick="switchRole('donor'); document.getElementById('act').scrollIntoView();">Post surplus</button>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <div class="eyebrow"><span class="dot"></span> Right now, 14 lots are on the board</div>
+        <h1 class="headline">Surplus food runs on a clock. <em>So does hunger.</em></h1>
+        <p class="sub">ResQFood connects restaurants, hotels, supermarkets, and households with NGOs and volunteers nearby — so the food that's about to be thrown out gets collected and delivered while it still matters.</p>
+        <div class="hero-ctas">
+          <button class="btn btn-primary" onclick="switchRole('donor'); document.getElementById('act').scrollIntoView();">I have surplus food</button>
+          <button class="btn btn-ghost" onclick="switchRole('rescuer'); document.getElementById('act').scrollIntoView();">I collect for my org</button>
+        </div>
+        <div class="stat-strip">
+          <div class="stat-card"><span class="stat-num mono">2,480 kg</span><span class="stat-label">Rescued this month</span></div>
+          <div class="stat-card"><span class="stat-num mono">37</span><span class="stat-label">Partner NGOs</span></div>
+          <div class="stat-card"><span class="stat-num mono">11 min</span><span class="stat-label">Avg. claim time</span></div>
+        </div>
+      </div>
+      <div class="stat-card" style="padding:26px;">
+        <span class="kicker" style="margin-bottom:14px;">Why the clock matters</span>
+        <ul class="why-list">
+          <li><strong>Edible food is discarded daily</strong> by kitchens and stores simply because no one is on hand to collect it in time.</li>
+          <li><strong>Hunger doesn't wait.</strong> The same hours that food sits idle are hours a shelter could have served a meal.</li>
+          <li><strong>Coordination is the gap</strong> — not generosity, not need. ResQFood closes it with a live board and a claim button.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="board-frame">
+  <div class="ticker" id="ticker">
+      <div class="tix urgent">
+        <div class="top-row"><span>Green Leaf Restaurant</span><span class="mono">#RQ-01</span></div>
+        <div class="food">Vegetable Biryani</div>
+        <div class="meta">12 servings · MG Road</div>
+        <div class="perf"></div>
+        <div class="clock"><span>Collect by</span><span class="t mono">27m left</span></div>
+      </div>
+    
+      <div class="tix ">
+        <div class="top-row"><span>Sunrise Bakery</span><span class="mono">#RQ-02</span></div>
+        <div class="food">Bread Loaves</div>
+        <div class="meta">24 loaves · Church Street</div>
+        <div class="perf"></div>
+        <div class="clock"><span>Collect by</span><span class="t mono">1h 24m left</span></div>
+      </div>
+    
+      <div class="tix ">
+        <div class="top-row"><span>FreshMart Supermarket</span><span class="mono">#RQ-03</span></div>
+        <div class="food">Mixed Vegetables</div>
+        <div class="meta">30 kg · Ring Road</div>
+        <div class="perf"></div>
+        <div class="clock"><span>Collect by</span><span class="t mono">3h 19m left</span></div>
+      </div>
+    
+      <div class="tix urgent">
+        <div class="top-row"><span>Hotel Amrutha</span><span class="mono">#RQ-04</span></div>
+        <div class="food">Paneer Curry</div>
+        <div class="meta">18 servings · Uppal Kalan</div>
+        <div class="perf"></div>
+        <div class="clock"><span>Collect by</span><span class="t mono">11m left</span></div>
+      </div>
+    
+      <div class="tix urgent">
+        <div class="top-row"><span>Green Leaf Restaurant</span><span class="mono">#RQ-01</span></div>
+        <div class="food">Vegetable Biryani</div>
+        <div class="meta">12 servings · MG Road</div>
+        <div class="perf"></div>
+        <div class="clock"><span>Collect by</span><span class="t mono">27m left</span></div>
+      </div>
+    
+      <div class="tix ">
+        <div class="top-row"><span>Sunrise Bakery</span><span class="mono">#RQ-02</span></div>
+        <div class="food">Bread Loaves</div>
+        <div class="meta">24 loaves · Church Street</div>
+        <div class="perf"></div>
+        <div class="clock"><span>Collect by</span><span class="t mono">1h 24m left</span></div>
+      </div>
+    
+      <div class="tix ">
+        <div class="top-row"><span>FreshMart Supermarket</span><span class="mono">#RQ-03</span></div>
+        <div class="food">Mixed Vegetables</div>
+        <div class="meta">30 kg · Ring Road</div>
+        <div class="perf"></div>
+        <div class="clock"><span>Collect by</span><span class="t mono">3h 19m left</span></div>
+      </div>
+    
+      <div class="tix urgent">
+        <div class="top-row"><span>Hotel Amrutha</span><span class="mono">#RQ-04</span></div>
+        <div class="food">Paneer Curry</div>
+        <div class="meta">18 servings · Uppal Kalan</div>
+        <div class="perf"></div>
+        <div class="clock"><span>Collect by</span><span class="t mono">11m left</span></div>
+      </div>
+    </div>
+</div>
+
+<section id="how">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <div class="kicker">How it works</div>
+        <h2>Three steps, timed against the clock</h2>
+      </div>
+      <p class="section-note">This is a real sequence — each step has to happen before the next one can, and the food's shelf life is the deadline.</p>
+    </div>
+    <div class="process">
+      <div class="process-step">
+        <span class="num mono">01 · List</span>
+        <h3>Donor posts the surplus</h3>
+        <p>A kitchen, store, or household logs what's left, how much, and the window it can be collected in. Takes under a minute.</p>
+      </div>
+      <div class="process-step">
+        <span class="num mono">02 · Claim</span>
+        <h3>An NGO or volunteer claims it</h3>
+        <p>The listing appears on the live board sorted by time remaining. The nearest available rescuer claims it before the window closes.</p>
+      </div>
+      <div class="process-step">
+        <span class="num mono">03 · Deliver</span>
+        <h3>Pickup and redistribution</h3>
+        <p>The claimant collects directly from the donor and delivers to where it's needed — a shelter, a kitchen, a family.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="act" style="padding-top:0;">
+  <div class="wrap">
+    <div class="role-tabs">
+      <button class="role-tab active" id="tab-donor" onclick="switchRole('donor')">Post surplus food</button>
+      <button class="role-tab" id="tab-rescuer" onclick="switchRole('rescuer')">Browse the board</button>
+      <button class="role-tab" id="tab-ngo" onclick="switchRole('ngo')">Register your NGO</button>
+    </div>
+
+    <!-- DONOR PANEL -->
+    <div class="panel active" id="panel-donor">
+      <div class="donor-layout">
+        <div class="manifest">
+          <div class="m-head">
+            <span class="label">Surplus manifest</span>
+            <span class="label mono" id="manifest-id">#RQ-0148</span>
+          </div>
+          <form id="donor-form">
+            <div class="field-row">
+              <div class="field">
+                <label for="f-food">Food item</label>
+                <input id="f-food" type="text" placeholder="e.g. Vegetable biryani" required="">
+              </div>
+              <div class="field">
+                <label for="f-org">Your name / business</label>
+                <input id="f-org" type="text" placeholder="e.g. Green Leaf Restaurant" required="">
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="f-qty">Quantity</label>
+                <input id="f-qty" type="number" min="1" placeholder="e.g. 12" required="">
+              </div>
+              <div class="field">
+                <label for="f-unit">Unit</label>
+                <select id="f-unit">
+                  <option>servings</option>
+                  <option>kg</option>
+                  <option>boxes</option>
+                  <option>loaves</option>
+                  <option>trays</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="f-window">Collect within</label>
+              <select id="f-window">
+                <option value="45">45 minutes</option>
+                <option value="90" selected="">1.5 hours</option>
+                <option value="180">3 hours</option>
+                <option value="360">6 hours</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-address">Pickup address</label>
+              <input id="f-address" type="text" placeholder="e.g. 14 MG Road, Uppal" required="">
+            </div>
+            <div class="field">
+              <label for="f-notes">Notes for the rescuer (optional)</label>
+              <textarea id="f-notes" placeholder="e.g. Ask for the back kitchen entrance"></textarea>
+            </div>
+            <div class="field">
+              <label>Photo of the food (optional)</label>
+              <label class="upload-box" id="upload-box">
+                <span class="upload-preview" id="upload-preview">🍽</span>
+                <span class="upload-text">
+                  <strong id="upload-filename">Add a photo</strong>
+                  <span>Helps rescuers recognize it on pickup — JPG or PNG</span>
+                </span>
+                <input type="file" id="f-image" accept="image/*">
+              </label>
+            </div>
+            <button type="submit" class="btn btn-grain" style="width:100%;justify-content:center;">List it on the board</button>
+            <div class="toast" id="donor-toast">Listed. Rescuers nearby can see and claim this now.</div>
+          </form>
+        </div>
+        <div>
+          <span class="kicker">Why list with ResQFood</span>
+          <h2 style="font-size:26px;margin:10px 0 18px;">Every minute on the shelf is a minute closer to the bin.</h2>
+          <p class="helper">Once you post, your listing goes straight onto the live board sorted by time remaining, so the closest available NGO or volunteer sees it first. <strong>You'll be notified the moment someone claims it</strong>, with their name and estimated pickup time.</p>
+          <ul class="why-list" style="margin-top:24px;">
+            <li>No minimum quantity — a dozen sandwiches matter as much as a full pallet.</li>
+            <li>You set the pickup window; nothing is collected without your address being shared.</li>
+            <li>Every completed pickup is logged, so you can see your own rescued total over time.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESCUER PANEL -->
+    <div class="panel" id="panel-rescuer">
+      <div class="board-controls">
+        <div class="filters" id="filters">
+          <button class="filter-chip active" data-f="all">All listings</button>
+          <button class="filter-chip" data-f="urgent">Closing soon</button>
+          <button class="filter-chip" data-f="open">Unclaimed</button>
+        </div>
+        <span class="section-note" style="margin:0;">Sorted by time remaining — soonest first.</span>
+      </div>
+      <div class="listing-grid" id="listing-grid">
+      <div class="card urgent ">
+        <div class="card-thumb placeholder">No photo added</div>
+        <div class="row1">
+          <div>
+            <div class="donor-tag">Hotel Amrutha</div>
+            <div class="food-name">Paneer Curry</div>
+          </div>
+          <span class="mono" style="font-size:11px;color:var(--muted);">#RQ-04</span>
+        </div>
+        <div class="qty">18 servings · pickup at Uppal Kalan</div>
+        <div class="dashline"></div>
+        <div class="info-row">
+          <span>Time remaining</span>
+          <span class="countdown mono">11m left</span>
+        </div>
+        
+        <div class="claim-row">
+          <input type="text" placeholder="Your org / your name" id="claim-input-4">
+          <button class="btn btn-primary btn-sm" onclick="claimListing(4)">Claim</button>
+        </div>
+      </div>
+    
+      <div class="card urgent ">
+        <div class="card-thumb placeholder">No photo added</div>
+        <div class="row1">
+          <div>
+            <div class="donor-tag">Green Leaf Restaurant</div>
+            <div class="food-name">Vegetable Biryani</div>
+          </div>
+          <span class="mono" style="font-size:11px;color:var(--muted);">#RQ-01</span>
+        </div>
+        <div class="qty">12 servings · pickup at MG Road</div>
+        <div class="dashline"></div>
+        <div class="info-row">
+          <span>Time remaining</span>
+          <span class="countdown mono">27m left</span>
+        </div>
+        
+        <div class="claim-row">
+          <input type="text" placeholder="Your org / your name" id="claim-input-1">
+          <button class="btn btn-primary btn-sm" onclick="claimListing(1)">Claim</button>
+        </div>
+      </div>
+    
+      <div class="card  ">
+        <div class="card-thumb placeholder">No photo added</div>
+        <div class="row1">
+          <div>
+            <div class="donor-tag">Sunrise Bakery</div>
+            <div class="food-name">Bread Loaves</div>
+          </div>
+          <span class="mono" style="font-size:11px;color:var(--muted);">#RQ-02</span>
+        </div>
+        <div class="qty">24 loaves · pickup at Church Street</div>
+        <div class="dashline"></div>
+        <div class="info-row">
+          <span>Time remaining</span>
+          <span class="countdown mono">1h 24m left</span>
+        </div>
+        
+        <div class="claim-row">
+          <input type="text" placeholder="Your org / your name" id="claim-input-2">
+          <button class="btn btn-primary btn-sm" onclick="claimListing(2)">Claim</button>
+        </div>
+      </div>
+    
+      <div class="card  ">
+        <div class="card-thumb placeholder">No photo added</div>
+        <div class="row1">
+          <div>
+            <div class="donor-tag">FreshMart Supermarket</div>
+            <div class="food-name">Mixed Vegetables</div>
+          </div>
+          <span class="mono" style="font-size:11px;color:var(--muted);">#RQ-03</span>
+        </div>
+        <div class="qty">30 kg · pickup at Ring Road</div>
+        <div class="dashline"></div>
+        <div class="info-row">
+          <span>Time remaining</span>
+          <span class="countdown mono">3h 19m left</span>
+        </div>
+        
+        <div class="claim-row">
+          <input type="text" placeholder="Your org / your name" id="claim-input-3">
+          <button class="btn btn-primary btn-sm" onclick="claimListing(3)">Claim</button>
+        </div>
+      </div>
+    
+      <div class="card  claimed">
+        <div class="card-thumb placeholder">No photo added</div>
+        <div class="row1">
+          <div>
+            <div class="donor-tag">Kumar Household</div>
+            <div class="food-name">Fruit Boxes</div>
+          </div>
+          <span class="mono" style="font-size:11px;color:var(--muted);">#RQ-05</span>
+        </div>
+        <div class="qty">6 boxes · pickup at Nacharam</div>
+        <div class="dashline"></div>
+        <div class="info-row">
+          <span>Claimed by</span>
+          <span class="countdown mono">Asha Charitable Trust</span>
+        </div>
+        <span class="claimed-badge">Rescue in progress</span>
+      </div>
+    </div>
+    </div>
+
+    <!-- NGO REGISTRATION PANEL -->
+    <div class="panel" id="panel-ngo">
+      <div class="donor-layout">
+        <div class="manifest">
+          <div class="m-head">
+            <span class="label">NGO registration</span>
+            <span class="label mono" id="ngo-id">#RQ-NGO-039</span>
+          </div>
+          <form id="ngo-form">
+            <div class="field">
+              <label for="n-name">Organization name</label>
+              <input id="n-name" type="text" placeholder="e.g. Asha Charitable Trust" required="">
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="n-reg">Registration / license no.</label>
+                <input id="n-reg" type="text" placeholder="e.g. NGO/2019/00456" required="">
+              </div>
+              <div class="field">
+                <label for="n-focus">Focus area</label>
+                <select id="n-focus">
+                  <option>Shelter &amp; homeless outreach</option>
+                  <option>Children &amp; school meals</option>
+                  <option>Old-age &amp; disability care</option>
+                  <option>Disaster relief</option>
+                  <option>Community kitchen</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="n-address">Address</label>
+              <input id="n-address" type="text" placeholder="e.g. 22 Lake View Road, Uppal Kalan" required="">
+            </div>
+            <div class="field">
+              <label for="n-loc">Location (for matching nearby listings)</label>
+              <div class="loc-row">
+                <input id="n-loc" type="text" placeholder="Latitude, longitude" readonly="">
+                <button type="button" class="btn-loc" id="n-loc-btn" onclick="useMyLocation()">Use current location</button>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="n-contact">Contact person</label>
+                <input id="n-contact" type="text" placeholder="e.g. Priya Menon" required="">
+              </div>
+              <div class="field">
+                <label for="n-phone">Phone</label>
+                <input id="n-phone" type="tel" placeholder="e.g. 98765 43210" required="">
+              </div>
+            </div>
+            <button type="submit" class="btn btn-grain" style="width:100%;justify-content:center;">Register organization</button>
+            <div class="toast" id="ngo-toast">Registered. You'll now see listings near your location first.</div>
+          </form>
+        </div>
+        <div>
+          <span class="kicker">Why register</span>
+          <h2 style="font-size:26px;margin:10px 0 18px;">Verified NGOs get matched by distance, automatically.</h2>
+          <p class="helper">Your location lets ResQFood rank listings by how close they are to you, so you're claiming food you can actually reach before the window closes. <strong>Registration is verified</strong> against your license number before you can claim listings.</p>
+          <ul class="why-list" style="margin-top:24px;">
+            <li>Appear on the public partner list so donors know who's picking up their food.</li>
+            <li>Get priority alerts for listings within your set radius.</li>
+            <li>Track your organization's total rescued volume over time.</li>
+          </ul>
+        </div>
+      </div>
+      <span class="kicker" style="display:block;margin-top:44px;">Registered partners</span>
+      <div class="ngo-grid" id="ngo-grid">
+      <div class="ngo-card">
+        <div class="name">Asha Charitable Trust</div>
+        <div class="focus">Shelter &amp; homeless outreach</div>
+        <div class="loc">Nacharam</div>
+      </div>
+    
+      <div class="ngo-card">
+        <div class="name">Annapurna Community Kitchen</div>
+        <div class="focus">Community kitchen</div>
+        <div class="loc">Uppal</div>
+      </div>
+    
+      <div class="ngo-card">
+        <div class="name">Bright Beginnings</div>
+        <div class="focus">Children &amp; school meals</div>
+        <div class="loc">Malkajgiri</div>
+      </div>
+    </div>
+    </div>
+
+    <div class="dashboard-shell hidden" id="dashboard-shell">
+      <div class="dashboard-head">
+        <div>
+          <div class="kicker">User access dashboard</div>
+          <h2 style="font-size:24px;">Editors and approvers with access to this page</h2>
+        </div>
+        <div class="dashboard-meta">
+          <span class="dashboard-pill">3 active editors</span>
+          <span class="dashboard-pill">2 pending approvals</span>
+        </div>
+      </div>
+      <div class="dashboard-list" id="dashboard-list"></div>
+
+      <div class="tracking-panel">
+        <div class="tracking-top">
+          <div>
+            <div class="kicker">Live tracking</div>
+            <h2 style="font-size:24px;">A clear handoff from donor to receiver</h2>
+          </div>
+          <div class="dashboard-meta">
+            <span class="dashboard-pill">2 pickups in motion</span>
+            <span class="dashboard-pill">Customer names shared with receiver</span>
+          </div>
+        </div>
+        <div class="tracking-grid" id="tracking-list"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="impact" id="impact">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <div class="kicker">Since launch</div>
+        <h2>What the board has moved</h2>
+      </div>
+      <p class="section-note" style="color:#B9C3AF;">Numbers update as donors list and rescuers claim.</p>
+    </div>
+    <div class="impact-grid">
+      <div class="impact-cell"><div class="num" id="stat-listings">148</div><div class="lbl">Lots listed</div></div>
+      <div class="impact-cell"><div class="num" id="stat-claimed">131</div><div class="lbl">Lots rescued</div></div>
+      <div class="impact-cell"><div class="num">37</div><div class="lbl">Partner NGOs</div></div>
+      <div class="impact-cell"><div class="num">2,480 kg</div><div class="lbl">Food saved this month</div></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot-inner">
+    <span class="display">ResQFood</span>
+    <p class="foot-note">ResQFood — a live rescue line between surplus and need. Post it, claim it, deliver it, before the clock runs out.</p>
+  </div>
+</footer>
+
+<script>
+  // ---------- Data ----------
+  let nextId = 6;
+  const listings = [
+    {id:1, food:"Vegetable Biryani", org:"Green Leaf Restaurant", qty:12, unit:"servings", mins:38, address:"MG Road", claimed:null},
+    {id:2, food:"Bread Loaves", org:"Sunrise Bakery", qty:24, unit:"loaves", mins:95, address:"Church Street", claimed:null},
+    {id:3, food:"Mixed Vegetables", org:"FreshMart Supermarket", qty:30, unit:"kg", mins:210, address:"Ring Road", claimed:null},
+    {id:4, food:"Paneer Curry", org:"Hotel Amrutha", qty:18, unit:"servings", mins:22, address:"Uppal Kalan", claimed:null},
+    {id:5, food:"Fruit Boxes", org:"Kumar Household", qty:6, unit:"boxes", mins:150, address:"Nacharam", claimed:"Asha Charitable Trust", image:null},
+  ];
+  let nextNgoId = 40;
+  const ngos = [
+    {id:38, name:"Asha Charitable Trust", focus:"Shelter & homeless outreach", address:"Nacharam"},
+    {id:37, name:"Annapurna Community Kitchen", focus:"Community kitchen", address:"Uppal"},
+    {id:36, name:"Bright Beginnings", focus:"Children & school meals", address:"Malkajgiri"},
+  ];
+  const accessUsers = [
+    {name:"Priya Menon", role:"Admin", email:"priya@resqfood.org", area:"Operations", canEdit:true},
+    {name:"Ravi Kumar", role:"Editor", email:"ravi@resqfood.org", area:"Volunteer coordination", canEdit:true},
+    {name:"Nisha Shah", role:"Reviewer", email:"nisha@resqfood.org", area:"Partner approvals", canEdit:false},
+  ];
+  const trackingFeed = [
+    {role:"Donor", person:"Green Leaf Restaurant", title:"Customer", detail:"Vegetable Biryani · 12 servings", status:"Confirmed by donor", progress:72, eta:"12 min to pickup"},
+    {role:"Volunteer", person:"Ravi Kumar", title:"Assigned volunteer", detail:"Collecting from MG Road", status:"On the way to donor", progress:58, eta:"8 min away"},
+    {role:"Receiver", person:"Asha Charitable Trust", title:"Receiving NGO", detail:"Pickup planned for Nacharam shelter", status:"Customer name shared and ready", progress:86, eta:"Ready for handoff"}
+  ];
+  let pendingImage = null;
+
+  function fmtTime(mins){
+    if(mins<=0) return "closed";
+    const h = Math.floor(mins/60), m = mins%60;
+    return h>0 ? `${h}h ${m}m left` : `${m}m left`;
+  }
+
+  // ---------- Ticker (hero board) ----------
+  function renderTicker(){
+    const el = document.getElementById('ticker');
+    const open = listings.filter(l=>!l.claimed);
+    const doubled = open.concat(open); // seamless loop
+    el.innerHTML = doubled.map(l => `
+      <div class="tix ${l.mins<45?'urgent':''}">
+        <div class="top-row"><span>${l.org}</span><span class="mono">#RQ-0${l.id}</span></div>
+        <div class="food">${l.food}</div>
+        <div class="meta">${l.qty} ${l.unit} · ${l.address}</div>
+        <div class="perf"></div>
+        <div class="clock"><span>Collect by</span><span class="t mono">${fmtTime(l.mins)}</span></div>
+      </div>
+    `).join('');
+  }
+
+  // ---------- Receiver board ----------
+  let activeFilter = 'all';
+  function renderBoard(){
+    const grid = document.getElementById('listing-grid');
+    let items = [...listings].sort((a,b)=> (a.claimed?9999:a.mins) - (b.claimed?9999:b.mins));
+    if(activeFilter==='urgent') items = items.filter(l=>!l.claimed && l.mins<45);
+    if(activeFilter==='open') items = items.filter(l=>!l.claimed);
+
+    grid.innerHTML = items.map(l => `
+      <div class="card ${l.mins<45 && !l.claimed?'urgent':''} ${l.claimed?'claimed':''}">
+        ${l.image
+          ? `<img class="card-thumb" src="${l.image}" alt="${l.food}">`
+          : `<div class="card-thumb placeholder">No photo added</div>`}
+        <div class="row1">
+          <div>
+            <div class="donor-tag">${l.org}</div>
+            <div class="food-name">${l.food}</div>
+          </div>
+          <span class="mono" style="font-size:11px;color:var(--muted);">#RQ-0${l.id}</span>
+        </div>
+        <div class="qty">${l.qty} ${l.unit} · pickup at ${l.address}</div>
+        <div class="dashline"></div>
+        <div class="info-row">
+          <span>${l.claimed ? 'Claimed by' : 'Time remaining'}</span>
+          <span class="countdown mono">${l.claimed ? l.claimed : fmtTime(l.mins)}</span>
+        </div>
+        ${l.claimed ? `<span class="claimed-badge">Rescue in progress</span>` : `
+        <div class="claim-row">
+          <input type="text" placeholder="Your org / your name" id="claim-input-${l.id}">
+          <button class="btn btn-primary btn-sm" onclick="claimListing(${l.id})">Claim</button>
+        </div>`}
+      </div>
+    `).join('') || `<p class="section-note">No listings match this filter right now.</p>`;
+  }
+
+  function claimListing(id){
+    const input = document.getElementById(`claim-input-${id}`);
+    const name = (input && input.value.trim()) || "Anonymous rescuer";
+    const l = listings.find(x=>x.id===id);
+    l.claimed = name;
+    renderBoard();
+    renderTicker();
+    document.getElementById('stat-claimed').textContent = (131 + listings.filter(x=>x.claimed).length - 1);
+  }
+
+  document.getElementById('filters').addEventListener('click', (e)=>{
+    const btn = e.target.closest('.filter-chip');
+    if(!btn) return;
+    document.querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active'));
+    btn.classList.add('active');
+    activeFilter = btn.dataset.f;
+    renderBoard();
+  });
+
+  // ---------- Role tabs ----------
+  function switchRole(role){
+    document.getElementById('tab-donor').classList.toggle('active', role==='donor');
+    document.getElementById('tab-rescuer').classList.toggle('active', role==='rescuer');
+    document.getElementById('tab-ngo').classList.toggle('active', role==='ngo');
+    document.getElementById('panel-donor').classList.toggle('active', role==='donor');
+    document.getElementById('panel-rescuer').classList.toggle('active', role==='rescuer');
+    document.getElementById('panel-ngo').classList.toggle('active', role==='ngo');
+  }
+  document.getElementById('tab-donor').addEventListener('click', ()=>switchRole('donor'));
+  document.getElementById('tab-rescuer').addEventListener('click', ()=>switchRole('rescuer'));
+  document.getElementById('tab-ngo').addEventListener('click', ()=>switchRole('ngo'));
+
+  // ---------- Image upload preview ----------
+  document.getElementById('f-image').addEventListener('change', function(e){
+    const file = e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev){
+      pendingImage = ev.target.result;
+      document.getElementById('upload-preview').innerHTML = `<img src="${pendingImage}" style="width:100%;height:100%;object-fit:cover;border-radius:2px;">`;
+      document.getElementById('upload-filename').textContent = file.name;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  // ---------- NGO location ----------
+  function useMyLocation(){
+    const btn = document.getElementById('n-loc-btn');
+    const input = document.getElementById('n-loc');
+    if(!navigator.geolocation){
+      input.value = "Location unavailable";
+      return;
+    }
+    btn.textContent = "Locating…";
+    navigator.geolocation.getCurrentPosition(
+      pos => {
+        input.value = `${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}`;
+        btn.textContent = "Location set";
+        btn.classList.add('located');
+      },
+      () => {
+        input.value = "Permission denied — enter manually";
+        btn.textContent = "Use current location";
+      }
+    );
+  }
+
+  // ---------- NGO registration ----------
+  function renderNgos(){
+    const grid = document.getElementById('ngo-grid');
+    grid.innerHTML = ngos.map(n => `
+      <div class="ngo-card">
+        <div class="name">${n.name}</div>
+        <div class="focus">${n.focus}</div>
+        <div class="loc">${n.address}</div>
+      </div>
+    `).join('');
+  }
+
+  document.getElementById('ngo-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    const name = document.getElementById('n-name').value.trim();
+    const focus = document.getElementById('n-focus').value;
+    const address = document.getElementById('n-address').value.trim();
+    const reg = document.getElementById('n-reg').value.trim();
+    if(!name || !address || !reg) return;
+
+    ngos.unshift({id: nextNgoId, name, focus, address});
+    document.getElementById('ngo-id').textContent = `#RQ-NGO-0${nextNgoId}`;
+    nextNgoId++;
+    renderNgos();
+
+    const toast = document.getElementById('ngo-toast');
+    toast.classList.add('show');
+    setTimeout(()=> toast.classList.remove('show'), 4000);
+    this.reset();
+    document.getElementById('n-loc-btn').textContent = "Use current location";
+    document.getElementById('n-loc-btn').classList.remove('located');
+  });
+
+  // ---------- Login and dashboard ----------
+  function showLogin(){
+    document.getElementById('login-overlay').classList.remove('hidden');
+  }
+
+  function renderDashboard(){
+    const list = document.getElementById('dashboard-list');
+    if(!list) return;
+    list.innerHTML = accessUsers.map(user => `
+      <div class="dashboard-card">
+        <div class="user-top">
+          <div>
+            <div class="user-name">${user.name}</div>
+            <div class="role">${user.role}</div>
+          </div>
+          <span class="dashboard-pill">${user.canEdit ? 'Edit access' : 'View only'}</span>
+        </div>
+        <div class="user-email">${user.email}</div>
+        <div class="user-area">Area: ${user.area}</div>
+        <div class="access-actions">
+          <button class="access-btn ${user.canEdit ? 'active' : ''}" onclick="toggleAccess('${user.name}')">${user.canEdit ? 'Editing enabled' : 'Enable editing'}</button>
+          <button class="access-btn">View history</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function toggleAccess(name){
+    const user = accessUsers.find(u => u.name === name);
+    if(user) user.canEdit = !user.canEdit;
+    renderDashboard();
+  }
+
+  function renderTracking(){
+    const list = document.getElementById('tracking-list');
+    if(!list) return;
+    list.innerHTML = trackingFeed.map(item => `
+      <div class="tracking-card">
+        <div class="role">${item.role}</div>
+        <div class="person">${item.person}</div>
+        <div class="meta"><strong>${item.title}</strong><br>${item.detail}</div>
+        <div class="tracking-progress"><span style="width:${item.progress}%"></span></div>
+        <div class="tracking-status">${item.status}</div>
+        <div class="meta">${item.eta}</div>
+      </div>
+    `).join('');
+  }
+
+  document.getElementById('login-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    const email = document.getElementById('login-email').value.trim();
+    const password = document.getElementById('login-password').value;
+    if(email === 'admin@resqfood.org' && password === '123456'){
+      document.getElementById('login-overlay').classList.add('hidden');
+      document.getElementById('dashboard-shell').classList.remove('hidden');
+      const toast = document.getElementById('login-toast');
+      toast.classList.add('show');
+      setTimeout(()=> toast.classList.remove('show'), 3000);
+    } else {
+      const toast = document.getElementById('login-toast');
+      toast.textContent = 'Invalid credentials. Please try admin@resqfood.org / 123456.';
+      toast.classList.add('show');
+      setTimeout(()=> toast.classList.remove('show'), 3000);
+    }
+  });
+
+  // ---------- Donor form submit ----------
+  document.getElementById('donor-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    const food = document.getElementById('f-food').value.trim();
+    const org = document.getElementById('f-org').value.trim();
+    const qty = parseInt(document.getElementById('f-qty').value) || 1;
+    const unit = document.getElementById('f-unit').value;
+    const mins = parseInt(document.getElementById('f-window').value);
+    const address = document.getElementById('f-address').value.trim();
+    if(!food || !org || !address) return;
+
+    listings.unshift({id: nextId, food, org, qty, unit, mins, address, claimed:null, image: pendingImage});
+    document.getElementById('manifest-id').textContent = `#RQ-0${nextId}`;
+    nextId++;
+
+    renderTicker();
+    renderBoard();
+    document.getElementById('stat-listings').textContent = 148 + (nextId - 6);
+
+    const toast = document.getElementById('donor-toast');
+    toast.classList.add('show');
+    setTimeout(()=> toast.classList.remove('show'), 4000);
+    this.reset();
+    document.getElementById('f-window').value = "90";
+    pendingImage = null;
+    document.getElementById('upload-preview').innerHTML = "🍽";
+    document.getElementById('upload-filename').textContent = "Add a photo";
+  });
+
+  // ---------- Live countdown ----------
+  setInterval(()=>{
+    listings.forEach(l=>{ if(!l.claimed && l.mins>0) l.mins -= 1; });
+    renderTicker();
+    renderBoard();
+  }, 60000);
+
+  renderTicker();
+  renderBoard();
+  renderNgos();
+  renderDashboard();
+  renderTracking();
+</script>
+
+</body></html>
